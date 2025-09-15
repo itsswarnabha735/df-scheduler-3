@@ -1,0 +1,198 @@
+name: Post-Deploy Smoke Test
+
+on:
+  # Trigger after successful deployment
+  deployment_status:
+  
+  # Allow manual triggering
+  workflow_dispatch:
+    inputs:
+      service_url:
+        description: 'Service URL to test'
+        required: true
+        type: string
+      api_key:
+        description: 'API key for authentication'
+        required: true
+        type: string
+
+  # Trigger on pushes to main (for testing)
+  push:
+    branches: [ main ]
+    paths:
+      - 'app/**'
+      - 'fixtures/**'
+      - 'requirements.txt'
+      - 'ci_smoke_test.py'
+      - 'run_ci_smoke_test.sh'
+
+jobs:
+  smoke-test:
+    name: Post-Deploy Smoke Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+        
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install requests
+        
+    - name: Make smoke test script executable
+      run: chmod +x run_ci_smoke_test.sh
+      
+    - name: Set environment variables
+      run: |
+        # Set from workflow inputs or secrets
+        if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          echo "DF_SCHEDULER_URL=${{ github.event.inputs.service_url }}" >> $GITHUB_ENV
+          echo "DF_SCHEDULER_API_KEY=${{ github.event.inputs.api_key }}" >> $GITHUB_ENV
+        else
+          echo "DF_SCHEDULER_URL=${{ secrets.DF_SCHEDULER_URL }}" >> $GITHUB_ENV
+          echo "DF_SCHEDULER_API_KEY=${{ secrets.DF_SCHEDULER_API_KEY }}" >> $GITHUB_ENV
+        fi
+        
+        # Set optional parameters
+        echo "DEFAULT_SOLVER_TIME_LIMIT_MS=30000" >> $GITHUB_ENV
+        echo "CI_RETRY_ATTEMPTS=3" >> $GITHUB_ENV
+        echo "CI_RETRY_DELAY=5" >> $GITHUB_ENV
+        
+    - name: Validate environment
+      run: ./run_ci_smoke_test.sh --validate
+      
+    - name: Run smoke tests
+      run: ./run_ci_smoke_test.sh
+      
+    - name: Upload test report
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: smoke-test-report
+        path: smoke_test_report.json
+        retention-days: 30
+        
+    - name: Comment on PR (if applicable)
+      if: github.event_name == 'pull_request' && always()
+      uses: actions/github-script@v6
+      with:
+        script: |
+          const fs = require('fs');
+          let report = {};
+          
+          try {
+            const reportContent = fs.readFileSync('smoke_test_report.json', 'utf8');
+            report = JSON.parse(reportContent);
+          } catch (error) {
+            console.log('Could not read smoke test report');
+            return;
+          }
+          
+          const status = report.test_result === 'PASS' ? '✅' : '❌';
+          const message = `## ${status} Smoke Test Results
+          
+          - **Service URL**: ${report.service_url}
+          - **Test Result**: ${report.test_result}
+          - **Exit Code**: ${report.exit_code}
+          - **Timestamp**: ${report.timestamp}
+          - **Retry Attempts**: ${report.retry_attempts}
+          - **Solver Timeout**: ${report.solver_timeout_ms}ms
+          
+          ${report.test_result === 'FAIL' ? '⚠️ **Deployment validation failed! Do not merge until issues are resolved.**' : '🎉 **All smoke tests passed! Service is ready for production.**'}
+          `;
+          
+          github.rest.issues.createComment({
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: message
+          });
+          
+    - name: Set deployment status
+      if: github.event_name == 'deployment_status'
+      uses: actions/github-script@v6
+      with:
+        script: |
+          const fs = require('fs');
+          let testPassed = false;
+          
+          try {
+            const reportContent = fs.readFileSync('smoke_test_report.json', 'utf8');
+            const report = JSON.parse(reportContent);
+            testPassed = report.test_result === 'PASS';
+          } catch (error) {
+            console.log('Could not read smoke test report');
+          }
+          
+          // Update deployment status based on test results
+          const state = testPassed ? 'success' : 'failure';
+          const description = testPassed 
+            ? 'All smoke tests passed'
+            : 'Smoke tests failed - check logs';
+            
+          if (context.payload.deployment) {
+            github.rest.repos.createDeploymentStatus({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              deployment_id: context.payload.deployment.id,
+              state: state,
+              description: description,
+              environment_url: process.env.DF_SCHEDULER_URL
+            });
+          }
+
+  notify-failure:
+    name: Notify on Failure
+    runs-on: ubuntu-latest
+    needs: smoke-test
+    if: failure()
+    
+    steps:
+    - name: Notify team of smoke test failure
+      uses: actions/github-script@v6
+      with:
+        script: |
+          // Create an issue for smoke test failures
+          const title = `🚨 Smoke Test Failure - ${new Date().toISOString()}`;
+          const body = `
+          ## Smoke Test Failure Alert
+          
+          The post-deployment smoke tests have failed for the df-scheduler service.
+          
+          **Details:**
+          - **Workflow**: ${context.workflow}
+          - **Run ID**: ${context.runId}
+          - **Service URL**: ${process.env.DF_SCHEDULER_URL || 'Not set'}
+          - **Triggered by**: ${context.eventName}
+          - **Commit**: ${context.sha}
+          
+          **Action Required:**
+          1. Review the [failed workflow run](${context.payload.repository.html_url}/actions/runs/${context.runId})
+          2. Check service logs and health status
+          3. Investigate any deployment issues
+          4. Re-run smoke tests once issues are resolved
+          
+          **Next Steps:**
+          - [ ] Investigate failure cause
+          - [ ] Fix identified issues  
+          - [ ] Re-deploy if necessary
+          - [ ] Re-run smoke tests
+          - [ ] Close this issue once resolved
+          
+          /cc @team-backend
+          `;
+          
+          github.rest.issues.create({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            title: title,
+            body: body,
+            labels: ['bug', 'urgent', 'smoke-test-failure']
+          });

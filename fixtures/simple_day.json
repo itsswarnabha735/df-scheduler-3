@@ -1,0 +1,61 @@
+{
+  "name": "Simple Day",
+  "description": "A basic day with one meeting and two tasks - should solve easily",
+  "request": {
+    "date": "2024-01-15",
+    "tasks": [
+      {
+        "id": "task_email_review",
+        "title": "Review and respond to emails",
+        "est_range": {
+          "min": 30,
+          "most": 45,
+          "max": 60
+        },
+        "energy": "shallow",
+        "deadline": "2024-01-15T17:00:00Z"
+      },
+      {
+        "id": "task_project_analysis",
+        "title": "Deep work on project analysis",
+        "est_range": {
+          "min": 90,
+          "most": 120,
+          "max": 150
+        },
+        "energy": "deep",
+        "deadline": "2024-01-15T16:00:00Z"
+      }
+    ],
+    "events": [
+      {
+        "id": "meeting_standup",
+        "title": "Daily standup meeting",
+        "start_at": "2024-01-15T10:00:00Z",
+        "end_at": "2024-01-15T10:30:00Z",
+        "hard": true
+      }
+    ],
+    "constraints": {
+      "work_hours": {
+        "start_at": "2024-01-15T09:00:00Z",
+        "end_at": "2024-01-15T17:00:00Z"
+      },
+      "micro_break_every_min": 50,
+      "micro_break_min": 5,
+      "interruption_budget_min": 60,
+      "timezone": "UTC"
+    },
+    "preferences": {
+      "strategy": "protect_focus",
+      "allow_splitting": true
+    }
+  },
+  "expected_outcome": {
+    "status": "OPTIMAL",
+    "should_schedule_all_tasks": true,
+    "min_blocks": 3,
+    "max_blocks": 8,
+    "notes": "Should easily schedule both tasks around the meeting with appropriate breaks"
+  }
+}

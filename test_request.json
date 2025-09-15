@@ -1,0 +1,108 @@
+{
+  "date": "2024-01-15",
+  "tasks": [
+    {
+      "id": "task1",
+      "title": "Review project proposal",
+      "est_range": {
+        "min": 60,
+        "most": 90,
+        "max": 120
+      },
+      "energy": "deep",
+      "deadline": "2024-01-15T16:00:00Z",
+      "location": {
+        "lat": 37.7749,
+        "lng": -122.4194
+      }
+    },
+    {
+      "id": "task2", 
+      "title": "Team standup meeting",
+      "est_range": {
+        "most": 30
+      },
+      "energy": "shallow",
+      "earliest_start": "2024-01-15T09:00:00Z",
+      "latest_end": "2024-01-15T10:00:00Z"
+    },
+    {
+      "id": "task3",
+      "title": "Code cleanup",
+      "est_range": {
+        "min": 45,
+        "most": 60,
+        "max": 90
+      },
+      "energy": "shallow"
+    },
+    {
+      "id": "task4",
+      "title": "Client presentation prep",
+      "est_range": {
+        "min": 90,
+        "most": 120,
+        "max": 150
+      },
+      "energy": "deep",
+      "deadline": "2024-01-15T15:00:00Z",
+      "deps": ["task1"]
+    }
+  ],
+  "events": [
+    {
+      "id": "lunch",
+      "title": "Lunch break",
+      "start_at": "2024-01-15T12:00:00Z",
+      "end_at": "2024-01-15T13:00:00Z",
+      "hard": true
+    },
+    {
+      "id": "all-hands",
+      "title": "All hands meeting",
+      "start_at": "2024-01-15T15:30:00Z",
+      "end_at": "2024-01-15T16:30:00Z",
+      "hard": true
+    }
+  ],
+  "constraints": {
+    "work_hours": {
+      "start_at": "2024-01-15T09:00:00Z",
+      "end_at": "2024-01-15T17:00:00Z"
+    },
+    "no_meeting_windows": [
+      {
+        "start_at": "2024-01-15T09:00:00Z",
+        "end_at": "2024-01-15T10:00:00Z"
+      }
+    ],
+    "micro_break_every_min": 50,
+    "micro_break_min": 5,
+    "interruption_budget_min": 60,
+    "focus_windows": [
+      {
+        "start_at": "2024-01-15T09:00:00Z",
+        "end_at": "2024-01-15T11:00:00Z"
+      },
+      {
+        "start_at": "2024-01-15T14:00:00Z",
+        "end_at": "2024-01-15T16:00:00Z"
+      }
+    ],
+    "timezone": "America/New_York"
+  },
+  "preferences": {
+    "strategy": "protect_focus",
+    "objective_weights": {
+      "lateness": 5.0,
+      "fragmentation": 3.0,
+      "context_switch": 4.0,
+      "buffer_preservation": 2.0,
+      "energy_alignment": 6.0,
+      "travel_penalty": 3.0
+    },
+    "allow_splitting": true
+  },
+  "previous_plan": null,
+  "pinned_block_ids": null
+}

@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: df-scheduler
+    env: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: PORT
+        value: 8000
+    healthCheckPath: /health
+    autoDeploy: true

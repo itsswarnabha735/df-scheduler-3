@@ -1,0 +1,75 @@
+# Git and version control
+.git
+.gitignore
+.github
+
+# Documentation
+*.md
+*.txt
+!requirements.txt
+
+# Python
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+env
+pip-log.txt
+pip-delete-this-directory.txt
+.tox
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.log
+.git
+.mypy_cache
+.pytest_cache
+.hypothesis
+
+# Test files
+test_*
+*_test.py
+tests/
+fixtures/
+
+# Development tools
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# Deployment files
+deploy*.sh
+render.yaml
+verify-*.sh
+setup*.sh
+run_*.sh
+quick-start-*.sh
+
+# CI/CD
+.github
+workflows/
+
+# Temporary files
+*.tmp
+*.temp
+
+# MacOS
+.DS_Store
+
+# Windows
+Thumbs.db
+
+# Other Dockerfiles
+Dockerfile
+!Dockerfile.main
+
+# Keep only essential files:
+# - requirements.txt
+# - app/ directory
+# - Dockerfile.main

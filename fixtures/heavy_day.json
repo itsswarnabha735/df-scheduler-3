@@ -1,0 +1,121 @@
+{
+  "name": "Heavy Day",
+  "description": "A packed day with overlapping deadlines and multiple meetings - tests solver under pressure",
+  "request": {
+    "date": "2024-01-15",
+    "tasks": [
+      {
+        "id": "task_urgent_report",
+        "title": "Finish urgent quarterly report",
+        "est_range": {
+          "min": 120,
+          "most": 180,
+          "max": 240
+        },
+        "energy": "deep",
+        "deadline": "2024-01-15T12:00:00Z",
+        "earliest_start": "2024-01-15T09:00:00Z"
+      },
+      {
+        "id": "task_client_proposal",
+        "title": "Draft client proposal presentation",
+        "est_range": {
+          "min": 90,
+          "most": 120,
+          "max": 150
+        },
+        "energy": "deep",
+        "deadline": "2024-01-15T14:00:00Z"
+      },
+      {
+        "id": "task_code_review",
+        "title": "Review team's code submissions",
+        "est_range": {
+          "min": 45,
+          "most": 60,
+          "max": 90
+        },
+        "energy": "shallow",
+        "deadline": "2024-01-15T15:30:00Z"
+      },
+      {
+        "id": "task_budget_analysis",
+        "title": "Analyze Q1 budget variances",
+        "est_range": {
+          "min": 60,
+          "most": 90,
+          "max": 120
+        },
+        "energy": "deep",
+        "deadline": "2024-01-15T16:30:00Z"
+      },
+      {
+        "id": "task_email_cleanup",
+        "title": "Process inbox and respond to emails",
+        "est_range": {
+          "min": 30,
+          "most": 45,
+          "max": 60
+        },
+        "energy": "shallow",
+        "deadline": "2024-01-15T17:00:00Z"
+      }
+    ],
+    "events": [
+      {
+        "id": "meeting_leadership",
+        "title": "Leadership team meeting",
+        "start_at": "2024-01-15T11:00:00Z",
+        "end_at": "2024-01-15T12:00:00Z",
+        "hard": true
+      },
+      {
+        "id": "meeting_client_call",
+        "title": "Client strategy call",
+        "start_at": "2024-01-15T14:30:00Z",
+        "end_at": "2024-01-15T15:30:00Z",
+        "hard": true
+      },
+      {
+        "id": "meeting_1on1",
+        "title": "1:1 with direct report",
+        "start_at": "2024-01-15T16:00:00Z",
+        "end_at": "2024-01-15T16:30:00Z",
+        "hard": true
+      }
+    ],
+    "constraints": {
+      "work_hours": {
+        "start_at": "2024-01-15T09:00:00Z",
+        "end_at": "2024-01-15T17:00:00Z"
+      },
+      "no_meeting_windows": [
+        {
+          "start_at": "2024-01-15T09:00:00Z",
+          "end_at": "2024-01-15T10:30:00Z"
+        }
+      ],
+      "focus_windows": [
+        {
+          "start_at": "2024-01-15T09:00:00Z",
+          "end_at": "2024-01-15T11:00:00Z"
+        }
+      ],
+      "micro_break_every_min": 50,
+      "micro_break_min": 5,
+      "interruption_budget_min": 30,
+      "timezone": "UTC"
+    },
+    "preferences": {
+      "strategy": "hit_deadlines",
+      "allow_splitting": true
+    }
+  },
+  "expected_outcome": {
+    "status": "FEASIBLE",
+    "should_schedule_all_tasks": false,
+    "min_blocks": 8,
+    "max_blocks": 15,
+    "notes": "Challenging schedule with tight deadlines - may require task splitting and aggressive optimization"
+  }
+}
